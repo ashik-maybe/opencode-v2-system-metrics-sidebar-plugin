@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs"
+import { freemem, totalmem } from "node:os"
 import type { MemorySample } from "../types"
 
 export function parseMemInfo(text: string): MemorySample | null {
@@ -25,11 +26,30 @@ export function parseMemInfo(text: string): MemorySample | null {
   return { total, used }
 }
 
-export function readMemory(): MemorySample | null {
+export function readOsMemory(): MemorySample | null {
   try {
-    const text = readFileSync("/proc/meminfo", "utf8")
-    return parseMemInfo(text)
+    const total = totalmem()
+    const free = freemem()
+    if (!Number.isFinite(total) || total === 0) return null
+    const used = Math.max(0, total - free)
+    return { total, used }
   } catch {
     return null
   }
+}
+
+export function readMemory(): MemorySample | null {
+  if (process.platform !== "linux") {
+    return readOsMemory()
+  }
+
+  try {
+    const text = readFileSync("/proc/meminfo", "utf8")
+    const sample = parseMemInfo(text)
+    if (sample) return sample
+  } catch {
+    // Fall back to OS memory.
+  }
+
+  return readOsMemory()
 }

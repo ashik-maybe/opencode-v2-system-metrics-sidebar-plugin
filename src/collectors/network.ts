@@ -48,16 +48,20 @@ export function createNetworkReader(): { read(): NetworkSample } {
 
   return {
     read(): NetworkSample {
+      if (process.platform !== "linux") {
+        return { rx: 0, tx: 0, rxRate: null, txRate: null, reason: "linux only" }
+      }
+
       let text: string
       try {
         text = readFileSync("/proc/net/dev", "utf8")
       } catch {
-        return { rx: 0, tx: 0, rxRate: null, txRate: null }
+        return { rx: 0, tx: 0, rxRate: null, txRate: null, reason: "unavailable" }
       }
 
       const parsed = parseNetDev(text)
       if (!parsed) {
-        return { rx: 0, tx: 0, rxRate: null, txRate: null }
+        return { rx: 0, tx: 0, rxRate: null, txRate: null, reason: "unavailable" }
       }
 
       const now = Date.now()
@@ -67,7 +71,7 @@ export function createNetworkReader(): { read(): NetworkSample } {
         prevRx = rx
         prevTx = tx
         prevAt = now
-        return { rx, tx, rxRate: null, txRate: null }
+        return { rx, tx, rxRate: null, txRate: null, reason: null }
       }
 
       const elapsedSeconds = (now - prevAt) / 1000
@@ -78,7 +82,7 @@ export function createNetworkReader(): { read(): NetworkSample } {
       prevTx = tx
       prevAt = now
 
-      return { rx, tx, rxRate, txRate }
+      return { rx, tx, rxRate, txRate, reason: null }
     },
   }
 }

@@ -19,6 +19,7 @@ export type NetworkSample = {
   tx: number
   rxRate: number | null
   txRate: number | null
+  reason: string | null
 }
 
 export type Snapshot = {
@@ -31,10 +32,20 @@ export type Snapshot = {
   tx: number
   rxRate: number | null
   txRate: number | null
+  networkReason: string | null
   diskUsed: number
   diskTotal: number
   diskPercent: number | null
   diskPath: string
+  tempC: number | null
+  tempSource: string | null
+  tempReason: string | null
+  gpuName: string | null
+  gpuUtil: number | null
+  gpuTempC: number | null
+  gpuMemUsed: number | null
+  gpuMemTotal: number | null
+  gpuReason: string | null
 }
 
 export type MetricColor = any

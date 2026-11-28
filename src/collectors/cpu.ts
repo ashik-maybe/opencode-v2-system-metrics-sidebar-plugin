@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs"
+import { cpus } from "node:os"
 import type { CpuSample } from "../types"
 
 export function parseCpuStat(text: string): CpuSample | null {
@@ -14,28 +15,57 @@ export function parseCpuStat(text: string): CpuSample | null {
   return { total, idle }
 }
 
+export function computeCpuPercent(current: CpuSample, previous: CpuSample): number | null {
+  const totalDelta = current.total - previous.total
+  const idleDelta = current.idle - previous.idle
+  if (totalDelta <= 0) return null
+  const percent = ((totalDelta - idleDelta) / totalDelta) * 100
+  return Math.min(100, Math.max(0, percent))
+}
+
+export function readOsCpus(): CpuSample | null {
+  const list = cpus()
+  if (list.length === 0) return null
+
+  let total = 0
+  let idle = 0
+  for (const cpu of list) {
+    const { user, nice, sys, idle: cpuIdle, irq } = cpu.times
+    total += user + nice + sys + cpuIdle + irq
+    idle += cpuIdle
+  }
+
+  if (!Number.isFinite(total) || !Number.isFinite(idle)) return null
+  return { total, idle }
+}
+
 export function createCpuReader(): { read(): number | null } {
   let prev: CpuSample | null = null
 
   return {
     read(): number | null {
       try {
-        const text = readFileSync("/proc/stat", "utf8")
-        const sample = parseCpuStat(text)
-        if (!sample) return null
+        let sample: CpuSample | null = null
+        if (process.platform === "linux") {
+          try {
+            sample = parseCpuStat(readFileSync("/proc/stat", "utf8"))
+          } catch {
+            sample = null
+          }
+          if (!sample) sample = readOsCpus()
+        } else {
+          sample = readOsCpus()
+        }
 
+        if (!sample) return null
         if (!prev) {
           prev = sample
           return null
         }
 
-        const totalDelta = sample.total - prev.total
-        const idleDelta = sample.idle - prev.idle
+        const percent = computeCpuPercent(sample, prev)
         prev = sample
-
-        if (totalDelta <= 0) return null
-        const percent = ((totalDelta - idleDelta) / totalDelta) * 100
-        return Math.min(100, Math.max(0, percent))
+        return percent
       } catch {
         return null
       }

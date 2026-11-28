@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test"
-import { parseCpuStat } from "./collectors/cpu"
-import { parseMemInfo } from "./collectors/memory"
+import { parseCpuStat, computeCpuPercent, readOsCpus } from "./collectors/cpu"
+import { parseMemInfo, readOsMemory } from "./collectors/memory"
 import { computeRate, parseNetDev } from "./collectors/network"
 import { computeDisk } from "./collectors/disk"
 import { createMetricsCollector } from "./metrics"
@@ -90,5 +90,39 @@ describe("createMetricsCollector", () => {
     const snapshot = createMetricsCollector(path).sample()
     expect(typeof snapshot.at).toBe("number")
     expect(snapshot.diskPath).toBe(path)
+  })
+})
+
+describe("computeCpuPercent", () => {
+  it("returns 20 for normal delta", () => {
+    expect(computeCpuPercent({ total: 1000, idle: 800 }, { total: 500, idle: 400 })).toBe(20)
+  })
+
+  it("returns null for counter reset", () => {
+    expect(computeCpuPercent({ total: 400, idle: 300 }, { total: 500, idle: 400 })).toBeNull()
+  })
+})
+
+describe("readOsCpus", () => {
+  it("returns object with finite total and idle", () => {
+    const sample = readOsCpus()
+    expect(Number.isFinite(sample.total)).toBe(true)
+    expect(Number.isFinite(sample.idle)).toBe(true)
+  })
+})
+
+describe("readOsMemory", () => {
+  it("returns object with total > 0 and used >= 0", () => {
+    const sample = readOsMemory()
+    expect(sample.total).toBeGreaterThan(0)
+    expect(sample.used).toBeGreaterThanOrEqual(0)
+  })
+})
+
+describe("createMetricsCollector networkReason", () => {
+  it("has networkReason with allowed value", () => {
+    const snapshot = createMetricsCollector(process.cwd()).sample()
+    expect("networkReason" in snapshot).toBe(true)
+    expect([null, "linux only", "unavailable"]).toContain(snapshot.networkReason)
   })
 })

@@ -44,6 +44,12 @@ function View(props: { context: any; collector: { sample(): Snapshot }; state: M
 
   const s = () => snapshot()
   const theme = () => props.context.theme as MetricTheme
+  function diskLabel() {
+    const p = s()?.diskPath ?? ""
+    const label = props.context.ui.format.path(p)
+    if (label.length > 14) return "…" + label.slice(-13)
+    return label
+  }
 
   return (
     <box width="100%" flexDirection="column">
@@ -74,13 +80,16 @@ function View(props: { context: any; collector: { sample(): Snapshot }; state: M
           {formatBytes(s()?.memUsed ?? 0)} / {formatBytes(s()?.memTotal ?? 0)}
         </text>
         <text fg={theme().text.base}>
-          NET  ↓ {formatRate(s()?.rxRate ?? null)}  ↑ {formatRate(s()?.txRate ?? null)}
+          {s()?.networkReason ? `NET  -- (${s()?.networkReason})` : `NET  ↓ ${formatRate(s()?.rxRate ?? null)}  ↑ ${formatRate(s()?.txRate ?? null)}`}
+        </text>
+        <text fg={theme().text.muted}>
+          {`tot  ↓ ${formatBytes(s()?.rx ?? 0)}  ↑ ${formatBytes(s()?.tx ?? 0)}`}
         </text>
         <text fg={metricColor(theme(), s()?.diskPercent ?? null)}>
           {`DSK  ${formatPercentPadded(s()?.diskPercent ?? null)}${thresholdCue(s()?.diskPercent ?? null)} ${makeBar(s()?.diskPercent ?? null)}`}
         </text>
         <text fg={theme().text.muted}>
-          {formatBytes(s()?.diskUsed ?? 0)} / {formatBytes(s()?.diskTotal ?? 0)}
+          {`${formatBytes(s()?.diskUsed ?? 0)} / ${formatBytes(s()?.diskTotal ?? 0)}  ${diskLabel()}`}
         </text>
       </Show>
     </box>
