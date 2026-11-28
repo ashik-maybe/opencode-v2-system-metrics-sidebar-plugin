@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test"
 
-import { formatBytes, formatPercent, formatPercentPadded, formatRate, formatShortPercent, makeBar, thresholdCue } from "./format"
+import { formatBytes, formatPercent, formatPercentPadded, formatRate, formatShortPercent, formatTemp, makeBar, thresholdCue } from "./format"
 import { metricColor } from "./theme"
 import type { MetricTheme } from "./types"
 
@@ -126,5 +126,17 @@ describe("format", () => {
 
   it("formatShortPercent(null) returns \"--\"", () => {
     expect(formatShortPercent(null)).toBe("--")
+  })
+
+  it("formatTemp(49, \"celsius\") returns \"49°C\"", () => {
+    expect(formatTemp(49, "celsius")).toBe("49°C")
+  })
+
+  it("formatTemp(49, \"fahrenheit\") returns \"120°F\"", () => {
+    expect(formatTemp(49, "fahrenheit")).toBe("120°F")
+  })
+
+  it("formatTemp(null) returns \"--\"", () => {
+    expect(formatTemp(null)).toBe("--")
   })
 })

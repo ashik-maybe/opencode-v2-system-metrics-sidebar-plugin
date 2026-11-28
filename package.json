@@ -1,6 +1,6 @@
 {
   "name": "opencode-v2-system-metrics-sidebar-plugin",
-  "version": "0.1.0",
+  "version": "0.4.0",
   "description": "OpenCode V2 TUI plugin that shows CPU, memory, network, and disk use in the sidebar.",
   "type": "module",
   "license": "MIT",

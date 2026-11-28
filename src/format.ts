@@ -50,3 +50,9 @@ export function formatShortPercent(value: number | null | undefined): string {
   const clamped = Math.min(100, Math.max(0, value))
   return String(Math.round(clamped))
 }
+
+export function formatTemp(celsius: number | null | undefined, unit: "celsius" | "fahrenheit" = "celsius"): string {
+  if (celsius == null || !Number.isFinite(celsius)) return "--"
+  if (unit === "fahrenheit") return `${Math.round(celsius * 9 / 5 + 32)}°F`
+  return `${Math.round(celsius)}°C`
+}

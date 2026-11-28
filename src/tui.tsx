@@ -4,7 +4,8 @@ import { Show, onCleanup, onMount, createSignal } from "solid-js"
 import { Plugin } from "@opencode/plugin/tui"
 import { TextAttributes } from "@opentui/core"
 import { createMetricsCollector } from "./metrics"
-import { formatBytes, formatRate, formatPercentPadded, thresholdCue, formatShortPercent, makeBar } from "./format"
+import { formatBytes, formatRate, formatPercentPadded, thresholdCue, formatShortPercent, makeBar, formatTemp } from "./format"
+import { loadConfig, type MetricConfig } from "./config"
 import { metricColor } from "./theme"
 import { createMetricState } from "./state"
 import { registerCommands } from "./keymap"
@@ -17,14 +18,15 @@ export default Plugin.define({
     const collector = createMetricsCollector(path)
     const state = createMetricState(context.storage)
     registerCommands(context.keymap, state.toggle)
+    const config = loadConfig()
     return context.ui.slot({
       prepend: "sidebar.content",
-      render: () => <View context={context} collector={collector} state={state} />,
+      render: () => <View context={context} collector={collector} state={state} config={config} />,
     })
   },
 })
 
-function View(props: { context: any; collector: { sample(): Snapshot }; state: MetricState }) {
+function View(props: { context: any; collector: { sample(): Snapshot }; state: MetricState; config: MetricConfig }) {
   const [snapshot, setSnapshot] = createSignal<Snapshot | null>(null)
 
   function tick() {
@@ -44,12 +46,6 @@ function View(props: { context: any; collector: { sample(): Snapshot }; state: M
 
   const s = () => snapshot()
   const theme = () => props.context.theme as MetricTheme
-  function diskLabel() {
-    const p = s()?.diskPath ?? ""
-    const label = props.context.ui.format.path(p)
-    if (label.length > 14) return "…" + label.slice(-13)
-    return label
-  }
 
   return (
     <box width="100%" flexDirection="column">
@@ -89,7 +85,10 @@ function View(props: { context: any; collector: { sample(): Snapshot }; state: M
           {`DSK  ${formatPercentPadded(s()?.diskPercent ?? null)}${thresholdCue(s()?.diskPercent ?? null)} ${makeBar(s()?.diskPercent ?? null)}`}
         </text>
         <text fg={theme().text.muted}>
-          {`${formatBytes(s()?.diskUsed ?? 0)} / ${formatBytes(s()?.diskTotal ?? 0)}  ${diskLabel()}`}
+          {`${formatBytes(s()?.diskUsed ?? 0)} / ${formatBytes(s()?.diskTotal ?? 0)}`}
+        </text>
+        <text fg={theme().text.base}>
+          {s()?.tempReason ? `TMP  -- (${s()?.tempReason})` : `TMP  ${formatTemp(s()?.tempC ?? null, props.config.temperatureUnit)}`}
         </text>
       </Show>
     </box>

@@ -2,6 +2,7 @@ import { createCpuReader } from "./collectors/cpu"
 import { readDisk } from "./collectors/disk"
 import { readMemory } from "./collectors/memory"
 import { createNetworkReader } from "./collectors/network"
+import { createThermalReader } from "./collectors/thermal"
 import type { Snapshot } from "./types"
 
 function clampPercent(value: number): number {
@@ -11,6 +12,7 @@ function clampPercent(value: number): number {
 export function createMetricsCollector(path: string): { sample(): Snapshot } {
   const cpu = createCpuReader()
   const network = createNetworkReader()
+  const thermal = createThermalReader()
 
   return {
     sample(): Snapshot {
@@ -18,6 +20,7 @@ export function createMetricsCollector(path: string): { sample(): Snapshot } {
       const disk = readDisk(path)
       const cpuPercent = cpu.read()
       const net = network.read()
+      const temp = thermal.read()
 
       const memPercent =
         memory && memory.total > 0
@@ -39,9 +42,9 @@ export function createMetricsCollector(path: string): { sample(): Snapshot } {
         diskTotal: disk?.total ?? 0,
         diskPercent: disk ? clampPercent(disk.percent) : null,
         diskPath: path,
-        tempC: null,
-        tempSource: null,
-        tempReason: null,
+        tempC: temp.celsius,
+        tempSource: temp.source,
+        tempReason: temp.reason,
         gpuName: null,
         gpuUtil: null,
         gpuTempC: null,
