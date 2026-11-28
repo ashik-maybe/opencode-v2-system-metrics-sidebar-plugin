@@ -4,6 +4,25 @@
   "description": "OpenCode V2 TUI plugin that shows CPU, memory, network, and disk use in the sidebar.",
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ashik-maybe/opencode-v2-system-metrics-sidebar-plugin.git"
+  },
+  "homepage": "https://github.com/ashik-maybe/opencode-v2-system-metrics-sidebar-plugin#readme",
+  "bugs": {
+    "url": "https://github.com/ashik-maybe/opencode-v2-system-metrics-sidebar-plugin/issues"
+  },
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "tui",
+    "sidebar",
+    "system-metrics",
+    "cpu",
+    "memory",
+    "network",
+    "disk"
+  ],
   "exports": {
     ".": "./src/index.ts",
     "./tui": "./src/tui.tsx"
