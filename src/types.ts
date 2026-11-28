@@ -53,3 +53,8 @@ export type MetricTheme = {
     accent: Record<number, MetricColor>
   }
 }
+
+export type MetricState = {
+  collapsed: () => boolean
+  toggle: () => void
+}
