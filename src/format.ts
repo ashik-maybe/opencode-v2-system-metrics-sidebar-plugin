@@ -32,3 +32,21 @@ export function makeBar(value: number | null | undefined, width = 12): string {
   const filled = Math.round((clamped / 100) * width)
   return "█".repeat(filled) + "░".repeat(width - filled)
 }
+
+export function formatPercentPadded(value: number | null | undefined): string {
+  return formatPercent(value).padStart(4, " ")
+}
+
+export function thresholdCue(value: number | null | undefined): string {
+  if (value == null || !Number.isFinite(value)) return "  "
+  const clamped = Math.min(100, Math.max(0, value))
+  if (clamped >= 90) return "!!"
+  if (clamped >= 70) return " !"
+  return "  "
+}
+
+export function formatShortPercent(value: number | null | undefined): string {
+  if (value == null || !Number.isFinite(value)) return "--"
+  const clamped = Math.min(100, Math.max(0, value))
+  return String(Math.round(clamped))
+}

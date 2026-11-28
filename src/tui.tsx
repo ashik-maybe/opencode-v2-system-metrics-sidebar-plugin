@@ -4,7 +4,7 @@ import { Show, onCleanup, onMount, createSignal } from "solid-js"
 import { Plugin } from "@opencode/plugin/tui"
 import { TextAttributes } from "@opentui/core"
 import { createMetricsCollector } from "./metrics"
-import { formatBytes, formatRate, formatPercent, makeBar } from "./format"
+import { formatBytes, formatRate, formatPercentPadded, thresholdCue, formatShortPercent, makeBar } from "./format"
 import { metricColor } from "./theme"
 import { createMetricState } from "./state"
 import { registerCommands } from "./keymap"
@@ -60,15 +60,15 @@ function View(props: { context: any; collector: { sample(): Snapshot }; state: M
         when={!props.state.collapsed()}
         fallback={
           <text fg={theme().text.muted}>
-            CPU  {formatPercent(s()?.cpuPercent ?? null)}  ·  MEM  {formatPercent(s()?.memPercent ?? null)}  ·  DSK  {formatPercent(s()?.diskPercent ?? null)}
+            {`C${formatShortPercent(s()?.cpuPercent ?? null)} M${formatShortPercent(s()?.memPercent ?? null)} D${formatShortPercent(s()?.diskPercent ?? null)}`}
           </text>
         }
       >
         <text fg={metricColor(theme(), s()?.cpuPercent ?? null)}>
-          CPU  {formatPercent(s()?.cpuPercent ?? null)} {makeBar(s()?.cpuPercent ?? null)}
+          {`CPU  ${formatPercentPadded(s()?.cpuPercent ?? null)}${thresholdCue(s()?.cpuPercent ?? null)} ${makeBar(s()?.cpuPercent ?? null)}`}
         </text>
         <text fg={metricColor(theme(), s()?.memPercent ?? null)}>
-          MEM  {formatPercent(s()?.memPercent ?? null)} {makeBar(s()?.memPercent ?? null)}
+          {`MEM  ${formatPercentPadded(s()?.memPercent ?? null)}${thresholdCue(s()?.memPercent ?? null)} ${makeBar(s()?.memPercent ?? null)}`}
         </text>
         <text fg={theme().text.muted}>
           {formatBytes(s()?.memUsed ?? 0)} / {formatBytes(s()?.memTotal ?? 0)}
@@ -77,7 +77,7 @@ function View(props: { context: any; collector: { sample(): Snapshot }; state: M
           NET  ↓ {formatRate(s()?.rxRate ?? null)}  ↑ {formatRate(s()?.txRate ?? null)}
         </text>
         <text fg={metricColor(theme(), s()?.diskPercent ?? null)}>
-          DSK  {formatPercent(s()?.diskPercent ?? null)} {makeBar(s()?.diskPercent ?? null)}
+          {`DSK  ${formatPercentPadded(s()?.diskPercent ?? null)}${thresholdCue(s()?.diskPercent ?? null)} ${makeBar(s()?.diskPercent ?? null)}`}
         </text>
         <text fg={theme().text.muted}>
           {formatBytes(s()?.diskUsed ?? 0)} / {formatBytes(s()?.diskTotal ?? 0)}

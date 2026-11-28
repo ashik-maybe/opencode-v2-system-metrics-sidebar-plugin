@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test"
 
-import { formatBytes, formatPercent, formatRate, makeBar } from "./format"
+import { formatBytes, formatPercent, formatPercentPadded, formatRate, formatShortPercent, makeBar, thresholdCue } from "./format"
 import { metricColor } from "./theme"
 import type { MetricTheme } from "./types"
 
@@ -90,5 +90,41 @@ describe("format", () => {
 
   it("metricColor(theme, null) returns the faint color", () => {
     expect(metricColor(theme, null)).toBe("faint")
+  })
+
+  it("formatPercentPadded(9) returns \"  9%\"", () => {
+    expect(formatPercentPadded(9)).toBe("  9%")
+  })
+
+  it("formatPercentPadded(47) returns \" 47%\"", () => {
+    expect(formatPercentPadded(47)).toBe(" 47%")
+  })
+
+  it("formatPercentPadded(100) returns \"100%\"", () => {
+    expect(formatPercentPadded(100)).toBe("100%")
+  })
+
+  it("formatPercentPadded(null) returns \"  --\"", () => {
+    expect(formatPercentPadded(null)).toBe("  --")
+  })
+
+  it("thresholdCue(69) returns \"  \"", () => {
+    expect(thresholdCue(69)).toBe("  ")
+  })
+
+  it("thresholdCue(70) returns \" !\"", () => {
+    expect(thresholdCue(70)).toBe(" !")
+  })
+
+  it("thresholdCue(90) returns \"!!\"", () => {
+    expect(thresholdCue(90)).toBe("!!")
+  })
+
+  it("formatShortPercent(47) returns \"47\"", () => {
+    expect(formatShortPercent(47)).toBe("47")
+  })
+
+  it("formatShortPercent(null) returns \"--\"", () => {
+    expect(formatShortPercent(null)).toBe("--")
   })
 })
