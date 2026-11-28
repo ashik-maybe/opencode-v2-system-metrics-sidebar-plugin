@@ -1,0 +1,94 @@
+import { describe, expect, it } from "bun:test"
+
+import { formatBytes, formatPercent, formatRate, makeBar } from "./format"
+import { metricColor } from "./theme"
+import type { MetricTheme } from "./types"
+
+const theme: MetricTheme = {
+  text: {
+    base: "base",
+    muted: "muted",
+    faint: "faint",
+    feedback: {
+      warning: { base: "warning" },
+      error: { base: "error" },
+    },
+  },
+  hue: {
+    accent: { 200: "accent" },
+  },
+}
+
+describe("format", () => {
+  it("formatBytes(0) returns \"0 B\"", () => {
+    expect(formatBytes(0)).toBe("0 B")
+  })
+
+  it("formatBytes(1024) returns \"1.0 KB\"", () => {
+    expect(formatBytes(1024)).toBe("1.0 KB")
+  })
+
+  it("formatBytes(1536) returns \"1.5 KB\"", () => {
+    expect(formatBytes(1536)).toBe("1.5 KB")
+  })
+
+  it("formatBytes(1048576) returns \"1.0 MB\"", () => {
+    expect(formatBytes(1048576)).toBe("1.0 MB")
+  })
+
+  it("formatBytes(null) returns \"--\"", () => {
+    expect(formatBytes(null)).toBe("--")
+  })
+
+  it("formatRate(2048) returns \"2.0 KB/s\"", () => {
+    expect(formatRate(2048)).toBe("2.0 KB/s")
+  })
+
+  it("formatRate(null) returns \"--\"", () => {
+    expect(formatRate(null)).toBe("--")
+  })
+
+  it("formatPercent(50) returns \"50%\"", () => {
+    expect(formatPercent(50)).toBe("50%")
+  })
+
+  it("formatPercent(150) returns \"100%\"", () => {
+    expect(formatPercent(150)).toBe("100%")
+  })
+
+  it("formatPercent(null) returns \"--\"", () => {
+    expect(formatPercent(null)).toBe("--")
+  })
+
+  it("makeBar(50) contains six \"█\" and six \"░\"", () => {
+    const bar = makeBar(50)
+    expect(bar.split("█").length - 1).toBe(6)
+    expect(bar.split("░").length - 1).toBe(6)
+  })
+
+  it("makeBar(null) contains zero \"█\" and twelve \"░\"", () => {
+    const bar = makeBar(null)
+    expect(bar.split("█").length - 1).toBe(0)
+    expect(bar.split("░").length - 1).toBe(12)
+  })
+
+  it("makeBar(100, 4) returns \"████\"", () => {
+    expect(makeBar(100, 4)).toBe("████")
+  })
+
+  it("metricColor(theme, 95) returns the error color", () => {
+    expect(metricColor(theme, 95)).toBe("error")
+  })
+
+  it("metricColor(theme, 75) returns the warning color", () => {
+    expect(metricColor(theme, 75)).toBe("warning")
+  })
+
+  it("metricColor(theme, 10) returns the accent color", () => {
+    expect(metricColor(theme, 10)).toBe("accent")
+  })
+
+  it("metricColor(theme, null) returns the faint color", () => {
+    expect(metricColor(theme, null)).toBe("faint")
+  })
+})

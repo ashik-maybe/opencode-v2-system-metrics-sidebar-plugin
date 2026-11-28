@@ -1,0 +1,34 @@
+export function formatBytes(bytes: number | null | undefined): string {
+  if (bytes == null || !Number.isFinite(bytes)) return "--"
+  if (bytes === 0) return "0 B"
+
+  const units = ["B", "KB", "MB", "GB", "TB"]
+  let value = bytes
+  let unit = 0
+
+  while (value >= 1024 && unit < units.length - 1) {
+    value /= 1024
+    unit++
+  }
+
+  if (unit === 0) return `${Math.round(value)} B`
+  return `${value.toFixed(1)} ${units[unit]}`
+}
+
+export function formatRate(bytesPerSecond: number | null | undefined): string {
+  if (bytesPerSecond == null || !Number.isFinite(bytesPerSecond)) return "--"
+  return `${formatBytes(bytesPerSecond)}/s`
+}
+
+export function formatPercent(value: number | null | undefined): string {
+  if (value == null || !Number.isFinite(value)) return "--"
+  const clamped = Math.min(100, Math.max(0, value))
+  return `${Math.round(clamped)}%`
+}
+
+export function makeBar(value: number | null | undefined, width = 12): string {
+  const safe = value == null || !Number.isFinite(value) ? 0 : value
+  const clamped = Math.min(100, Math.max(0, safe))
+  const filled = Math.round((clamped / 100) * width)
+  return "█".repeat(filled) + "░".repeat(width - filled)
+}

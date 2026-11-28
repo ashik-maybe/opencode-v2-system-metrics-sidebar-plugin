@@ -36,3 +36,20 @@ export type Snapshot = {
   diskPercent: number | null
   diskPath: string
 }
+
+export type MetricColor = any
+
+export type MetricTheme = {
+  text: {
+    base: MetricColor
+    muted: MetricColor
+    faint: MetricColor
+    feedback: {
+      warning: { base: MetricColor }
+      error: { base: MetricColor }
+    }
+  }
+  hue: {
+    accent: Record<number, MetricColor>
+  }
+}
