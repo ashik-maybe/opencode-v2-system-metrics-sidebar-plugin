@@ -56,3 +56,15 @@ export function formatTemp(celsius: number | null | undefined, unit: "celsius" |
   if (unit === "fahrenheit") return `${Math.round(celsius * 9 / 5 + 32)}°F`
   return `${Math.round(celsius)}°C`
 }
+
+export function tempCue(celsius: number | null | undefined): string {
+  if (celsius == null || !Number.isFinite(celsius)) return "  "
+  if (celsius >= 95) return "!!"
+  if (celsius >= 80) return " !"
+  return "  "
+}
+
+export function shortReason(reason: string | null | undefined): string {
+  if (reason == null || reason === "") return ""
+  return reason.replace(" only", "")
+}

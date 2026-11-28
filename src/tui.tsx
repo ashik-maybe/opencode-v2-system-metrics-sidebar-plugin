@@ -4,7 +4,7 @@ import { Show, onCleanup, onMount, createSignal } from "solid-js"
 import { Plugin } from "@opencode/plugin/tui"
 import { TextAttributes } from "@opentui/core"
 import { createMetricsCollector } from "./metrics"
-import { formatBytes, formatRate, formatPercentPadded, thresholdCue, formatShortPercent, makeBar, formatTemp } from "./format"
+import { formatBytes, formatRate, formatPercentPadded, thresholdCue, formatShortPercent, makeBar, formatTemp, tempCue, shortReason } from "./format"
 import { loadConfig, type MetricConfig } from "./config"
 import { metricColor } from "./theme"
 import { createMetricState } from "./state"
@@ -70,36 +70,47 @@ function View(props: { context: any; collector: { sample(): Snapshot }; state: M
           {`CPU  ${formatPercentPadded(s()?.cpuPercent ?? null)}${thresholdCue(s()?.cpuPercent ?? null)} ${makeBar(s()?.cpuPercent ?? null)}`}
         </text>
         <text fg={theme().text.muted}>
-          {s()?.tempReason ? `     temp -- (${s()?.tempReason})` : `     temp ${formatTemp(s()?.tempC ?? null, props.config.temperatureUnit)}`}
+          {s()?.tempReason ? `     TEMP -- (${shortReason(s()?.tempReason)})` : `     TEMP ${formatTemp(s()?.tempC ?? null, props.config.temperatureUnit)}${tempCue(s()?.tempC)}`}
         </text>
         <text fg={metricColor(theme(), s()?.memPercent ?? null)}>
           {`MEM  ${formatPercentPadded(s()?.memPercent ?? null)}${thresholdCue(s()?.memPercent ?? null)} ${makeBar(s()?.memPercent ?? null)}`}
         </text>
         <text fg={theme().text.muted}>
-          {formatBytes(s()?.memUsed ?? 0)} / {formatBytes(s()?.memTotal ?? 0)}
+          {`     ${formatBytes(s()?.memUsed ?? 0)} / ${formatBytes(s()?.memTotal ?? 0)}`}
         </text>
         <text fg={theme().text.base}>
-          {s()?.networkReason ? `NET  -- (${s()?.networkReason})` : `NET  ↓ ${formatRate(s()?.rxRate ?? null)}  ↑ ${formatRate(s()?.txRate ?? null)}`}
+          {s()?.networkReason ? `NET  -- (${shortReason(s()?.networkReason)})` : `NET  ↓ ${formatRate(s()?.rxRate ?? null)}  ↑ ${formatRate(s()?.txRate ?? null)}`}
         </text>
         <text fg={theme().text.muted}>
-          {`tot  ↓ ${formatBytes(s()?.rx ?? 0)}  ↑ ${formatBytes(s()?.tx ?? 0)}`}
+          {`     TOT  ↓ ${formatBytes(s()?.rx ?? 0)}  ↑ ${formatBytes(s()?.tx ?? 0)}`}
         </text>
         <text fg={metricColor(theme(), s()?.diskPercent ?? null)}>
           {`DSK  ${formatPercentPadded(s()?.diskPercent ?? null)}${thresholdCue(s()?.diskPercent ?? null)} ${makeBar(s()?.diskPercent ?? null)}`}
         </text>
         <text fg={theme().text.muted}>
-          {`${formatBytes(s()?.diskUsed ?? 0)} / ${formatBytes(s()?.diskTotal ?? 0)}`}
+          {`     ${formatBytes(s()?.diskUsed ?? 0)} / ${formatBytes(s()?.diskTotal ?? 0)}`}
         </text>
         <Show when={props.config.gpu}>
-          <text fg={theme().text.base}>
-            {s()?.gpuReason && s()?.gpuReason !== "disabled" ? `GPU  -- (${s()?.gpuReason})` : `GPU  ${formatPercentPadded(s()?.gpuUtil ?? null)}${thresholdCue(s()?.gpuUtil ?? null)} ${makeBar(s()?.gpuUtil ?? null)}`}
-          </text>
-          <text fg={theme().text.muted}>
-            {s()?.gpuReason && s()?.gpuReason !== "disabled" ? `     temp -- (${s()?.gpuReason})` : `     temp ${formatTemp(s()?.gpuTempC ?? null, props.config.temperatureUnit)}`}
-          </text>
-          <text fg={theme().text.muted}>
-            {`VRAM  ${formatBytes(s()?.gpuMemUsed ?? 0)} / ${formatBytes(s()?.gpuMemTotal ?? 0)}`}
-          </text>
+          <Show
+            when={s()?.gpuReason && s()?.gpuReason !== "disabled"}
+            fallback={
+              <>
+                <text fg={theme().text.base}>
+                  {s()?.gpuReason && s()?.gpuReason !== "disabled" ? `GPU  -- (${s()?.gpuReason})` : `GPU  ${formatPercentPadded(s()?.gpuUtil ?? null)}${thresholdCue(s()?.gpuUtil ?? null)} ${makeBar(s()?.gpuUtil ?? null)}`}
+                </text>
+                <text fg={theme().text.muted}>
+                  {`     TEMP ${formatTemp(s()?.gpuTempC ?? null, props.config.temperatureUnit)}${tempCue(s()?.gpuTempC)}`}
+                </text>
+                <text fg={theme().text.muted}>
+                  {`     VRAM ${formatBytes(s()?.gpuMemUsed ?? 0)} / ${formatBytes(s()?.gpuMemTotal ?? 0)}`}
+                </text>
+              </>
+            }
+          >
+            <text fg={theme().text.base}>
+              {`GPU  -- (${shortReason(s()?.gpuReason)})`}
+            </text>
+          </Show>
         </Show>
       </Show>
     </box>

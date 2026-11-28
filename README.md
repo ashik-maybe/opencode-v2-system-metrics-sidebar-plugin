@@ -13,6 +13,7 @@ This plugin shows CPU, memory, network, and disk use in the OpenCode TUI sidebar
 - A `/sys` command and a palette command named `Toggle System metrics`.
 - Colors from the active OpenCode theme. Warning at 70 percent. Error at 90 percent.
 - CPU package temperature with a 10-second cache. Unsupported systems show a reason.
+- Temperature cues use ! at 80 degrees Celsius and !! at 95 degrees Celsius.
 - Opt-in GPU metrics through nvidia-smi or rocm-smi. Off by default.
 
 ## Requirements
@@ -59,6 +60,7 @@ The plugin reads one JSON file at TUI startup.
 - The plugin uses `OPENCODE_CONFIG_DIR/system-metrics.json` when that variable is set.
 - Otherwise, it uses `XDG_CONFIG_HOME/opencode/system-metrics.json`.
 - Otherwise, it uses `~/.config/opencode/system-metrics.json`.
+- Unsupported metric reasons use short text such as (linux).
 - You need a fresh TUI after config edits.
 
 ## Resource use

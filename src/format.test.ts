@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test"
 
-import { formatBytes, formatPercent, formatPercentPadded, formatRate, formatShortPercent, formatTemp, makeBar, thresholdCue } from "./format"
+import { formatBytes, formatPercent, formatPercentPadded, formatRate, formatShortPercent, formatTemp, makeBar, shortReason, tempCue, thresholdCue } from "./format"
 import { metricColor } from "./theme"
 import type { MetricTheme } from "./types"
 
@@ -138,5 +138,29 @@ describe("format", () => {
 
   it("formatTemp(null) returns \"--\"", () => {
     expect(formatTemp(null)).toBe("--")
+  })
+
+  it("tempCue(null) returns \"  \"", () => {
+    expect(tempCue(null)).toBe("  ")
+  })
+
+  it("tempCue(79) returns \"  \"", () => {
+    expect(tempCue(79)).toBe("  ")
+  })
+
+  it("tempCue(80) returns \" !\"", () => {
+    expect(tempCue(80)).toBe(" !")
+  })
+
+  it("tempCue(95) returns \"!!\"", () => {
+    expect(tempCue(95)).toBe("!!")
+  })
+
+  it("shortReason(\"linux only\") returns \"linux\"", () => {
+    expect(shortReason("linux only")).toBe("linux")
+  })
+
+  it("shortReason(null) returns \"\"", () => {
+    expect(shortReason(null)).toBe("")
   })
 })
