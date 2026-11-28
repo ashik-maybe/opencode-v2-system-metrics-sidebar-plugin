@@ -1,0 +1,44 @@
+import { createCpuReader } from "./collectors/cpu"
+import { readDisk } from "./collectors/disk"
+import { readMemory } from "./collectors/memory"
+import { createNetworkReader } from "./collectors/network"
+import type { Snapshot } from "./types"
+
+function clampPercent(value: number): number {
+  return Math.min(100, Math.max(0, value))
+}
+
+export function createMetricsCollector(path: string): { sample(): Snapshot } {
+  const cpu = createCpuReader()
+  const network = createNetworkReader()
+
+  return {
+    sample(): Snapshot {
+      const memory = readMemory()
+      const disk = readDisk(path)
+      const cpuPercent = cpu.read()
+      const net = network.read()
+
+      const memPercent =
+        memory && memory.total > 0
+          ? clampPercent((memory.used / memory.total) * 100)
+          : null
+
+      return {
+        at: Date.now(),
+        cpuPercent: cpuPercent === null ? null : clampPercent(cpuPercent),
+        memUsed: memory?.used ?? 0,
+        memTotal: memory?.total ?? 0,
+        memPercent,
+        rx: net.rx,
+        tx: net.tx,
+        rxRate: net.rxRate,
+        txRate: net.txRate,
+        diskUsed: disk?.used ?? 0,
+        diskTotal: disk?.total ?? 0,
+        diskPercent: disk ? clampPercent(disk.percent) : null,
+        diskPath: path,
+      }
+    },
+  }
+}
