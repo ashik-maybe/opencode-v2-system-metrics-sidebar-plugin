@@ -1,18 +1,21 @@
 import { createCpuReader } from "./collectors/cpu"
 import { readDisk } from "./collectors/disk"
+import { createGpuReader } from "./collectors/gpu"
 import { readMemory } from "./collectors/memory"
 import { createNetworkReader } from "./collectors/network"
 import { createThermalReader } from "./collectors/thermal"
+import { DEFAULT_CONFIG, type MetricConfig } from "./config"
 import type { Snapshot } from "./types"
 
 function clampPercent(value: number): number {
   return Math.min(100, Math.max(0, value))
 }
 
-export function createMetricsCollector(path: string): { sample(): Snapshot } {
+export function createMetricsCollector(path: string, config: MetricConfig = DEFAULT_CONFIG): { sample(): Snapshot } {
   const cpu = createCpuReader()
   const network = createNetworkReader()
   const thermal = createThermalReader()
+  const gpu = createGpuReader(config)
 
   return {
     sample(): Snapshot {
@@ -21,6 +24,7 @@ export function createMetricsCollector(path: string): { sample(): Snapshot } {
       const cpuPercent = cpu.read()
       const net = network.read()
       const temp = thermal.read()
+      const g = gpu.read()
 
       const memPercent =
         memory && memory.total > 0
@@ -45,12 +49,12 @@ export function createMetricsCollector(path: string): { sample(): Snapshot } {
         tempC: temp.celsius,
         tempSource: temp.source,
         tempReason: temp.reason,
-        gpuName: null,
-        gpuUtil: null,
-        gpuTempC: null,
-        gpuMemUsed: null,
-        gpuMemTotal: null,
-        gpuReason: null,
+        gpuName: g.name,
+        gpuUtil: g.util,
+        gpuTempC: g.tempC,
+        gpuMemUsed: g.memUsed,
+        gpuMemTotal: g.memTotal,
+        gpuReason: g.reason,
       }
     },
   }

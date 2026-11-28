@@ -15,10 +15,10 @@ export default Plugin.define({
   id: "ash.system-metrics.tui",
   setup(context) {
     const path = context.location?.directory ?? context.data.location.default().directory
-    const collector = createMetricsCollector(path)
+    const config = loadConfig()
+    const collector = createMetricsCollector(path, config)
     const state = createMetricState(context.storage)
     registerCommands(context.keymap, state.toggle)
-    const config = loadConfig()
     return context.ui.slot({
       prepend: "sidebar.content",
       render: () => <View context={context} collector={collector} state={state} config={config} />,
@@ -69,6 +69,9 @@ function View(props: { context: any; collector: { sample(): Snapshot }; state: M
         <text fg={metricColor(theme(), s()?.cpuPercent ?? null)}>
           {`CPU  ${formatPercentPadded(s()?.cpuPercent ?? null)}${thresholdCue(s()?.cpuPercent ?? null)} ${makeBar(s()?.cpuPercent ?? null)}`}
         </text>
+        <text fg={theme().text.muted}>
+          {s()?.tempReason ? `     temp -- (${s()?.tempReason})` : `     temp ${formatTemp(s()?.tempC ?? null, props.config.temperatureUnit)}`}
+        </text>
         <text fg={metricColor(theme(), s()?.memPercent ?? null)}>
           {`MEM  ${formatPercentPadded(s()?.memPercent ?? null)}${thresholdCue(s()?.memPercent ?? null)} ${makeBar(s()?.memPercent ?? null)}`}
         </text>
@@ -87,9 +90,17 @@ function View(props: { context: any; collector: { sample(): Snapshot }; state: M
         <text fg={theme().text.muted}>
           {`${formatBytes(s()?.diskUsed ?? 0)} / ${formatBytes(s()?.diskTotal ?? 0)}`}
         </text>
-        <text fg={theme().text.base}>
-          {s()?.tempReason ? `TMP  -- (${s()?.tempReason})` : `TMP  ${formatTemp(s()?.tempC ?? null, props.config.temperatureUnit)}`}
-        </text>
+        <Show when={props.config.gpu}>
+          <text fg={theme().text.base}>
+            {s()?.gpuReason && s()?.gpuReason !== "disabled" ? `GPU  -- (${s()?.gpuReason})` : `GPU  ${formatPercentPadded(s()?.gpuUtil ?? null)}${thresholdCue(s()?.gpuUtil ?? null)} ${makeBar(s()?.gpuUtil ?? null)}`}
+          </text>
+          <text fg={theme().text.muted}>
+            {s()?.gpuReason && s()?.gpuReason !== "disabled" ? `     temp -- (${s()?.gpuReason})` : `     temp ${formatTemp(s()?.gpuTempC ?? null, props.config.temperatureUnit)}`}
+          </text>
+          <text fg={theme().text.muted}>
+            {`VRAM  ${formatBytes(s()?.gpuMemUsed ?? 0)} / ${formatBytes(s()?.gpuMemTotal ?? 0)}`}
+          </text>
+        </Show>
       </Show>
     </box>
   )

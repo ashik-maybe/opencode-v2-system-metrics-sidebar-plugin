@@ -1,6 +1,6 @@
 # OpenCode V2 System Metrics Sidebar Plugin
 
-This plugin shows CPU, memory, network, and disk use in the OpenCode TUI sidebar. It uses the active theme. It does not start subprocesses.
+This plugin shows CPU, memory, network, and disk use in the OpenCode TUI sidebar. It uses the active theme. It starts no subprocesses by default.
 
 ## Features
 
@@ -13,11 +13,13 @@ This plugin shows CPU, memory, network, and disk use in the OpenCode TUI sidebar
 - A `/sys` command and a palette command named `Toggle System metrics`.
 - Colors from the active OpenCode theme. Warning at 70 percent. Error at 90 percent.
 - CPU package temperature with a 10-second cache. Unsupported systems show a reason.
+- Opt-in GPU metrics through nvidia-smi or rocm-smi. Off by default.
 
 ## Requirements
 
 - OpenCode V2.
 - Linux with `/proc` and `statfs`. Other systems show `--` for unavailable values.
+- GPU metrics need nvidia-smi or rocm-smi. AMD sysfs is used first when available.
 
 ## Install
 
@@ -46,11 +48,14 @@ The plugin reads one JSON file at TUI startup.
 
 ```json
 {
-  "temperatureUnit": "celsius"
+  "temperatureUnit": "celsius",
+  "gpu": true
 }
 ```
 
 - `temperatureUnit` accepts `celsius` or `fahrenheit`.
+- `gpu` accepts `true` or `false`. Default is `false`.
+- GPU polling runs every 30 seconds and may start a subprocess with a two-second timeout.
 - The plugin uses `OPENCODE_CONFIG_DIR/system-metrics.json` when that variable is set.
 - Otherwise, it uses `XDG_CONFIG_HOME/opencode/system-metrics.json`.
 - Otherwise, it uses `~/.config/opencode/system-metrics.json`.
@@ -63,6 +68,7 @@ The plugin reads one JSON file at TUI startup.
 - The plugin starts one timer. The first sample has no CPU or network rate.
 - The plugin stops its timer when the TUI closes the view.
 - Thermal reads happen every 10 seconds and stop while collapsed.
+- GPU reads happen every 30 seconds only when gpu is true.
 
 ## Development
 
