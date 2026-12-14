@@ -72,32 +72,6 @@ function View(props: { context: any; collector: { sample(): Snapshot }; state: M
         <text fg={theme().text.muted}>
           {s()?.tempReason ? `     TEMP -- (${shortReason(s()?.tempReason)})` : `     TEMP ${formatTemp(s()?.tempC ?? null, props.config.temperatureUnit)}${tempCue(s()?.tempC)}`}
         </text>
-        <text fg={metricColor(theme(), s()?.memPercent ?? null)}>
-          {`MEM  ${formatPercentPadded(s()?.memPercent ?? null)}${thresholdCue(s()?.memPercent ?? null)} ${makeBar(s()?.memPercent ?? null)}`}
-        </text>
-        <text fg={theme().text.muted}>
-          {`     ${formatBytes(s()?.memUsed ?? 0)} / ${formatBytes(s()?.memTotal ?? 0)}`}
-        </text>
-        <Show when={(s()?.swapTotal ?? 0) > 0}>
-          <text fg={metricColor(theme(), s()?.swapPercent ?? null)}>
-            {`SWP  ${formatPercentPadded(s()?.swapPercent ?? null)}${thresholdCue(s()?.swapPercent ?? null)} ${makeBar(s()?.swapPercent ?? null)}`}
-          </text>
-          <text fg={theme().text.muted}>
-            {`     ${formatBytes(s()?.swapUsed ?? 0)} / ${formatBytes(s()?.swapTotal ?? 0)}`}
-          </text>
-        </Show>
-        <text fg={theme().text.base}>
-          {s()?.networkReason ? `NET  -- (${shortReason(s()?.networkReason)})` : `NET  ↓ ${formatRate(s()?.rxRate ?? null)}  ↑ ${formatRate(s()?.txRate ?? null)}`}
-        </text>
-        <text fg={theme().text.muted}>
-          {`     TOT  ↓ ${formatBytes(s()?.rx ?? 0)}  ↑ ${formatBytes(s()?.tx ?? 0)}`}
-        </text>
-        <text fg={metricColor(theme(), s()?.diskPercent ?? null)}>
-          {`DSK  ${formatPercentPadded(s()?.diskPercent ?? null)}${thresholdCue(s()?.diskPercent ?? null)} ${makeBar(s()?.diskPercent ?? null)}`}
-        </text>
-        <text fg={theme().text.muted}>
-          {`     ${formatBytes(s()?.diskUsed ?? 0)} / ${formatBytes(s()?.diskTotal ?? 0)}`}
-        </text>
         <Show when={props.config.gpu}>
           <Show
             when={s()?.gpuReason && s()?.gpuReason !== "disabled"}
@@ -120,6 +94,32 @@ function View(props: { context: any; collector: { sample(): Snapshot }; state: M
             </text>
           </Show>
         </Show>
+        <text fg={metricColor(theme(), s()?.memPercent ?? null)}>
+          {`MEM  ${formatPercentPadded(s()?.memPercent ?? null)}${thresholdCue(s()?.memPercent ?? null)} ${makeBar(s()?.memPercent ?? null)}`}
+        </text>
+        <text fg={theme().text.muted}>
+          {`     ${formatBytes(s()?.memUsed ?? 0)} / ${formatBytes(s()?.memTotal ?? 0)}`}
+        </text>
+        <Show when={(s()?.swapTotal ?? 0) > 0}>
+          <text fg={metricColor(theme(), s()?.swapPercent ?? null)}>
+            {`SWP  ${formatPercentPadded(s()?.swapPercent ?? null)}${thresholdCue(s()?.swapPercent ?? null)} ${makeBar(s()?.swapPercent ?? null)}`}
+          </text>
+          <text fg={theme().text.muted}>
+            {`     ${formatBytes(s()?.swapUsed ?? 0)} / ${formatBytes(s()?.swapTotal ?? 0)}`}
+          </text>
+        </Show>
+        <text fg={metricColor(theme(), s()?.diskPercent ?? null)}>
+          {`DSK  ${formatPercentPadded(s()?.diskPercent ?? null)}${thresholdCue(s()?.diskPercent ?? null)} ${makeBar(s()?.diskPercent ?? null)}`}
+        </text>
+        <text fg={theme().text.muted}>
+          {`     ${formatBytes(s()?.diskUsed ?? 0)} / ${formatBytes(s()?.diskTotal ?? 0)}`}
+        </text>
+        <text fg={theme().text.base}>
+          {s()?.networkReason ? `NET  -- (${shortReason(s()?.networkReason)})` : `NET  ↓ ${formatRate(s()?.rxRate ?? null)}  ↑ ${formatRate(s()?.txRate ?? null)}`}
+        </text>
+        <text fg={theme().text.muted}>
+          {`     TOT  ↓ ${formatBytes(s()?.rx ?? 0)}  ↑ ${formatBytes(s()?.tx ?? 0)}`}
+        </text>
       </Show>
     </box>
   )
