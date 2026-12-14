@@ -1,6 +1,6 @@
 /** @jsxImportSource @opentui/solid */
 /** @jsxRuntime automatic */
-import { Show, onCleanup, onMount, createSignal } from "solid-js"
+import { Show, onCleanup, createEffect, createSignal } from "solid-js"
 import { Plugin } from "@opencode/plugin/tui"
 import { TextAttributes } from "@opentui/core"
 import { createMetricsCollector } from "./metrics"
@@ -36,13 +36,22 @@ function View(props: { context: any; collector: { sample(): Snapshot }; state: M
   }
 
   let timer: ReturnType<typeof setInterval> | undefined
-  onMount(() => {
+  function stop() {
+    if (timer) {
+      clearInterval(timer)
+      timer = undefined
+    }
+  }
+  createEffect(() => {
+    if (props.state.collapsed()) {
+      stop()
+      return
+    }
     tick()
+    stop()
     timer = setInterval(tick, 2000)
   })
-  onCleanup(() => {
-    if (timer) clearInterval(timer)
-  })
+  onCleanup(stop)
 
   const s = () => snapshot()
   const theme = () => props.context.theme as MetricTheme
