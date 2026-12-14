@@ -132,7 +132,7 @@ function View(props: { context: any; collector: { sample(): Snapshot }; state: M
           {s()?.networkReason ? `NET  -- (${shortReason(s()?.networkReason)})` : `NET  ↓ ${formatRate(s()?.rxRate ?? null)}  ↑ ${formatRate(s()?.txRate ?? null)}`}
         </text>
         <text fg={theme().text.muted}>
-          {`     TOT  ↓ ${formatBytes(s()?.rx ?? 0)}  ↑ ${formatBytes(s()?.tx ?? 0)}`}
+          {`     ⇓ ${formatBytes(s()?.rx ?? 0)}  ⇑ ${formatBytes(s()?.tx ?? 0)}`}
         </text>
       </Show>
     </box>
