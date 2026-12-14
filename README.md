@@ -2,8 +2,6 @@
 
 This plugin shows CPU, memory, swap, network, and disk use in the OpenCode TUI sidebar. It uses the active theme. It starts no subprocesses by default.
 
-![OpenCode TUI with the System metrics sidebar](assets/tui.png)
-
 ![System metrics sidebar detail](assets/sidebar.png)
 
 ## Features
