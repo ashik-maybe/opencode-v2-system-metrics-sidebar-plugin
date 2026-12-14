@@ -12,7 +12,7 @@ import { registerCommands } from "./keymap"
 import type { Snapshot, MetricTheme, MetricState } from "./types"
 
 export default Plugin.define({
-  id: "ash.system-metrics.tui",
+  id: "ashik.system-metrics.tui",
   setup(context) {
     const path = context.location?.directory ?? context.data.location.default().directory
     const config = loadConfig()
