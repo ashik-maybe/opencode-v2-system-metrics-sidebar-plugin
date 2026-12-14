@@ -6,6 +6,7 @@ describe("config", () => {
     expect(parseConfig('{"temperatureUnit":"fahrenheit","gpu":true}')).toEqual({
       temperatureUnit: "fahrenheit",
       gpu: true,
+      intervalMs: 5000,
     })
   })
 
@@ -15,6 +16,20 @@ describe("config", () => {
 
   test('parseConfig("{}") returns the defaults', () => {
     expect(parseConfig("{}")).toEqual(DEFAULT_CONFIG)
+  })
+
+  test('parseConfig(\'{"intervalMs":2000}\') returns 2000', () => {
+    expect(parseConfig('{"intervalMs":2000}').intervalMs).toBe(2000)
+  })
+
+  test("parseConfig clamps intervalMs to 1000..30000", () => {
+    expect(parseConfig('{"intervalMs":10}').intervalMs).toBe(1000)
+    expect(parseConfig('{"intervalMs":999999}').intervalMs).toBe(30_000)
+  })
+
+  test("parseConfig falls back to the default intervalMs for non-numbers", () => {
+    expect(parseConfig('{"intervalMs":"fast"}').intervalMs).toBe(5000)
+    expect(parseConfig('{"intervalMs":null}').intervalMs).toBe(5000)
   })
 
   test("configPath() ends with system-metrics.json", () => {

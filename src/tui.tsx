@@ -49,7 +49,7 @@ function View(props: { context: any; collector: { sample(): Snapshot }; state: M
     }
     tick()
     stop()
-    timer = setInterval(tick, 2000)
+    timer = setInterval(tick, props.config.intervalMs)
   })
   onCleanup(stop)
 

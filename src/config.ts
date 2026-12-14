@@ -2,9 +2,9 @@ import { readFileSync } from "node:fs"
 import { homedir } from "node:os"
 import { join } from "node:path"
 
-export type MetricConfig = { temperatureUnit: "celsius" | "fahrenheit"; gpu: boolean }
+export type MetricConfig = { temperatureUnit: "celsius" | "fahrenheit"; gpu: boolean; intervalMs: number }
 
-export const DEFAULT_CONFIG: MetricConfig = { temperatureUnit: "celsius", gpu: false }
+export const DEFAULT_CONFIG: MetricConfig = { temperatureUnit: "celsius", gpu: false, intervalMs: 5000 }
 
 export function configPath(): string {
   const dir = process.env.OPENCODE_CONFIG_DIR
@@ -14,12 +14,18 @@ export function configPath(): string {
   return join(base, "opencode", "system-metrics.json")
 }
 
+function parseIntervalMs(value: unknown): number {
+  if (typeof value !== "number" || !Number.isFinite(value)) return DEFAULT_CONFIG.intervalMs
+  return Math.min(30_000, Math.max(1000, Math.round(value)))
+}
+
 export function parseConfig(text: string): MetricConfig {
   try {
     const value = JSON.parse(text) as Record<string, unknown>
     return {
       temperatureUnit: value.temperatureUnit === "fahrenheit" ? "fahrenheit" : "celsius",
       gpu: value.gpu === true,
+      intervalMs: parseIntervalMs(value.intervalMs),
     }
   } catch {
     return DEFAULT_CONFIG
