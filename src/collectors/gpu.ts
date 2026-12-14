@@ -13,7 +13,7 @@ export type GpuReading = {
 }
 
 const MIB = 1048576
-const CACHE_MS = 30_000
+const CACHE_MS = 60_000
 
 function disabled(): GpuReading {
   return { name: null, util: null, tempC: null, memUsed: null, memTotal: null, reason: "disabled" }
