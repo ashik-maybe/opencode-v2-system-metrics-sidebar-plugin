@@ -76,22 +76,22 @@ export function findThermalSource(): { path: string; source: string } | null {
   return null
 }
 
-export function createThermalReader(): { read(): ThermalReading } {
-  const found = findThermalSource()
+export function createThermalReader(
+  findSource: () => ReturnType<typeof findThermalSource> = findThermalSource,
+): { read(): ThermalReading } {
+  let found: ReturnType<typeof findThermalSource> | undefined
   let cached: ThermalReading | null = null
   let cachedAt = 0
 
-  if (!found) {
-    const reason = process.platform !== "linux" ? "linux only" : "unavailable"
-    return {
-      read(): ThermalReading {
-        return { celsius: null, source: null, reason }
-      },
-    }
-  }
-
   return {
     read(): ThermalReading {
+      if (found === undefined) found = findSource()
+
+      if (found === null) {
+        const reason = process.platform !== "linux" ? "linux only" : "unavailable"
+        return { celsius: null, source: null, reason }
+      }
+
       const now = Date.now()
       if (cached && now - cachedAt < 10_000) {
         return cached

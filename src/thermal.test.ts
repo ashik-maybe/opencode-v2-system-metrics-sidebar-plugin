@@ -21,4 +21,17 @@ describe("createThermalReader", () => {
     expect([null, "linux only", "unavailable"]).toContain(reading.reason)
     expect(reading.celsius === null || Number.isFinite(reading.celsius)).toBe(true)
   })
+
+  it("defers source discovery until the first read, then caches it", () => {
+    let calls = 0
+    const reader = createThermalReader(() => {
+      calls++
+      return null
+    })
+    expect(calls).toBe(0)
+    reader.read()
+    expect(calls).toBe(1)
+    reader.read()
+    expect(calls).toBe(1)
+  })
 })
