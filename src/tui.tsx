@@ -62,7 +62,7 @@ function View(props: { context: any; collector: { sample(): Snapshot }; state: M
         when={!props.state.collapsed()}
         fallback={
           <text fg={theme().text.muted}>
-            {`C${formatShortPercent(s()?.cpuPercent ?? null)} M${formatShortPercent(s()?.memPercent ?? null)} D${formatShortPercent(s()?.diskPercent ?? null)}`}
+            {`C${formatShortPercent(s()?.cpuPercent ?? null)} M${formatShortPercent(s()?.memPercent ?? null)}${(s()?.swapTotal ?? 0) > 0 ? ` S${formatShortPercent(s()?.swapPercent ?? null)}` : ""} D${formatShortPercent(s()?.diskPercent ?? null)}`}
           </text>
         }
       >
@@ -78,6 +78,14 @@ function View(props: { context: any; collector: { sample(): Snapshot }; state: M
         <text fg={theme().text.muted}>
           {`     ${formatBytes(s()?.memUsed ?? 0)} / ${formatBytes(s()?.memTotal ?? 0)}`}
         </text>
+        <Show when={(s()?.swapTotal ?? 0) > 0}>
+          <text fg={metricColor(theme(), s()?.swapPercent ?? null)}>
+            {`SWP  ${formatPercentPadded(s()?.swapPercent ?? null)}${thresholdCue(s()?.swapPercent ?? null)} ${makeBar(s()?.swapPercent ?? null)}`}
+          </text>
+          <text fg={theme().text.muted}>
+            {`     ${formatBytes(s()?.swapUsed ?? 0)} / ${formatBytes(s()?.swapTotal ?? 0)}`}
+          </text>
+        </Show>
         <text fg={theme().text.base}>
           {s()?.networkReason ? `NET  -- (${shortReason(s()?.networkReason)})` : `NET  ↓ ${formatRate(s()?.rxRate ?? null)}  ↑ ${formatRate(s()?.txRate ?? null)}`}
         </text>
