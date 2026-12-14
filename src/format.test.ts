@@ -1,8 +1,8 @@
 import { describe, expect, it } from "bun:test"
 
-import { formatBytes, formatPercent, formatPercentPadded, formatRate, formatShortPercent, formatTemp, makeBar, shortReason, tempCue, thresholdCue } from "./format"
+import { displaySignature, formatBytes, formatPercent, formatPercentPadded, formatRate, formatShortPercent, formatTemp, makeBar, shortReason, tempCue, thresholdCue } from "./format"
 import { metricColor } from "./theme"
-import type { MetricTheme } from "./types"
+import type { MetricTheme, Snapshot } from "./types"
 
 const theme: MetricTheme = {
   text: {
@@ -162,5 +162,78 @@ describe("format", () => {
 
   it("shortReason(null) returns \"\"", () => {
     expect(shortReason(null)).toBe("")
+  })
+})
+
+function snapshot(overrides: Partial<Snapshot> = {}): Snapshot {
+  return {
+    at: 0,
+    cpuPercent: 10,
+    memUsed: 1_000_000,
+    memTotal: 8_000_000,
+    memPercent: 12.5,
+    swapUsed: 0,
+    swapTotal: 0,
+    swapPercent: null,
+    rx: 2000,
+    tx: 1000,
+    rxRate: 100,
+    txRate: 50,
+    networkReason: null,
+    diskUsed: 500,
+    diskTotal: 1000,
+    diskPercent: 50,
+    diskPath: "/tmp",
+    tempC: 49,
+    tempSource: "pkg",
+    tempReason: null,
+    gpuName: null,
+    gpuUtil: 20,
+    gpuTempC: 40,
+    gpuMemUsed: 0,
+    gpuMemTotal: 0,
+    gpuReason: "disabled",
+    ...overrides,
+  }
+}
+
+describe("displaySignature", () => {
+  it("matches when raw values differ below display resolution (and at/diskPath differ)", () => {
+    const a = snapshot({ at: 1, diskPath: "/a", cpuPercent: 10.2, memUsed: 1_000_000, rxRate: 100.1 })
+    const b = snapshot({ at: 9999, diskPath: "/b", cpuPercent: 10.4, memUsed: 1_000_010, rxRate: 100.4 })
+    expect(displaySignature(b, "celsius", false)).toBe(displaySignature(a, "celsius", false))
+  })
+
+  it("differs when a threshold cue flips even though the rounded percent is the same", () => {
+    const below = snapshot({ cpuPercent: 69.9 })
+    const above = snapshot({ cpuPercent: 70.1 })
+    expect(formatPercentPadded(below.cpuPercent)).toBe(formatPercentPadded(above.cpuPercent))
+    expect(displaySignature(above, "celsius", false)).not.toBe(displaySignature(below, "celsius", false))
+  })
+
+  it("differs when swap appears", () => {
+    const noSwap = snapshot()
+    const withSwap = snapshot({ swapTotal: 8_000_000, swapUsed: 0, swapPercent: 0 })
+    expect(displaySignature(withSwap, "celsius", false)).not.toBe(displaySignature(noSwap, "celsius", false))
+  })
+
+  it("differs on reason changes", () => {
+    const ok = snapshot()
+    const tempDown = snapshot({ tempReason: "unavailable", tempC: null })
+    const netDown = snapshot({ networkReason: "linux only", rxRate: null, txRate: null })
+    expect(displaySignature(tempDown, "celsius", false)).not.toBe(displaySignature(ok, "celsius", false))
+    expect(displaySignature(netDown, "celsius", false)).not.toBe(displaySignature(ok, "celsius", false))
+  })
+
+  it("ignores GPU fields while gpu is disabled and tracks them when enabled", () => {
+    const a = snapshot({ gpuUtil: 20, gpuMemUsed: 100 })
+    const b = snapshot({ gpuUtil: 80, gpuMemUsed: 999, gpuReason: null })
+    expect(displaySignature(b, "celsius", false)).toBe(displaySignature(a, "celsius", false))
+    expect(displaySignature(b, "celsius", true)).not.toBe(displaySignature(a, "celsius", true))
+  })
+
+  it("differs between celsius and fahrenheit", () => {
+    const s = snapshot()
+    expect(displaySignature(s, "fahrenheit", false)).not.toBe(displaySignature(s, "celsius", false))
   })
 })

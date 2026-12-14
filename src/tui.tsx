@@ -4,7 +4,7 @@ import { Show, onCleanup, createEffect, createSignal } from "solid-js"
 import { Plugin } from "@opencode/plugin/tui"
 import { TextAttributes } from "@opentui/core"
 import { createMetricsCollector } from "./metrics"
-import { formatBytes, formatRate, formatPercentPadded, thresholdCue, formatShortPercent, makeBar, formatTemp, tempCue, shortReason } from "./format"
+import { formatBytes, formatRate, formatPercentPadded, thresholdCue, formatShortPercent, makeBar, formatTemp, tempCue, shortReason, displaySignature } from "./format"
 import { loadConfig, type MetricConfig } from "./config"
 import { metricColor } from "./theme"
 import { createMetricState } from "./state"
@@ -29,9 +29,14 @@ export default Plugin.define({
 function View(props: { context: any; collector: { sample(): Snapshot }; state: MetricState; config: MetricConfig }) {
   const [snapshot, setSnapshot] = createSignal<Snapshot | null>(null)
 
+  let lastSignature: string | null = null
   function tick() {
     if (props.state.collapsed()) return
-    setSnapshot(props.collector.sample())
+    const next = props.collector.sample()
+    const signature = displaySignature(next, props.config.temperatureUnit, props.config.gpu)
+    if (signature === lastSignature) return
+    lastSignature = signature
+    setSnapshot(next)
     props.context.renderer.requestRender()
   }
 
