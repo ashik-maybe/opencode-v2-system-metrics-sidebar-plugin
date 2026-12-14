@@ -16,7 +16,7 @@ export function configPath(): string {
 
 function parseIntervalMs(value: unknown): number {
   if (typeof value !== "number" || !Number.isFinite(value)) return DEFAULT_CONFIG.intervalMs
-  return Math.min(30_000, Math.max(1000, Math.round(value)))
+  return Math.min(60_000, Math.max(1000, Math.round(value)))
 }
 
 export function parseConfig(text: string): MetricConfig {

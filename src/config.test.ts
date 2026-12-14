@@ -22,9 +22,10 @@ describe("config", () => {
     expect(parseConfig('{"intervalMs":2000}').intervalMs).toBe(2000)
   })
 
-  test("parseConfig clamps intervalMs to 1000..30000", () => {
+  test("parseConfig clamps intervalMs to 1000..60000", () => {
     expect(parseConfig('{"intervalMs":10}').intervalMs).toBe(1000)
-    expect(parseConfig('{"intervalMs":999999}').intervalMs).toBe(30_000)
+    expect(parseConfig('{"intervalMs":45000}').intervalMs).toBe(45_000)
+    expect(parseConfig('{"intervalMs":999999}').intervalMs).toBe(60_000)
   })
 
   test("parseConfig falls back to the default intervalMs for non-numbers", () => {
