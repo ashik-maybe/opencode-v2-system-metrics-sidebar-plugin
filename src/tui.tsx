@@ -98,7 +98,7 @@ function View(props: { context: any; collector: { sample(): Snapshot }; state: M
                   {`     TEMP ${formatTemp(s()?.gpuTempC ?? null, props.config.temperatureUnit)}${tempCue(s()?.gpuTempC)}`}
                 </text>
                 <text fg={theme().text.muted}>
-                  {`     VRAM ${formatBytes(s()?.gpuMemUsed ?? 0)} / ${formatBytes(s()?.gpuMemTotal ?? 0)}`}
+                  {`     ${formatBytes(s()?.gpuMemUsed ?? 0)} / ${formatBytes(s()?.gpuMemTotal ?? 0)}`}
                 </text>
               </>
             }
