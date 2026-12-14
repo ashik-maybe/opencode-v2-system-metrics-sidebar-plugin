@@ -2,7 +2,7 @@ import { describe, expect, it } from "bun:test"
 import { parseCpuStat, computeCpuPercent, readOsCpus } from "./collectors/cpu"
 import { parseMemInfo, readOsMemory } from "./collectors/memory"
 import { computeRate, parseNetDev } from "./collectors/network"
-import { computeDisk } from "./collectors/disk"
+import { computeDisk, createDiskReader } from "./collectors/disk"
 import { createMetricsCollector } from "./metrics"
 
 describe("parseCpuStat", () => {
@@ -121,6 +121,50 @@ describe("computeDisk", () => {
     expect(result?.used).toBe(3276800)
     expect(result?.total).toBe(3891200)
     expect(result?.percent).toBeCloseTo(84.21, 2)
+  })
+})
+
+describe("createDiskReader", () => {
+  it("caches successful reads within the ttl and refreshes after it", () => {
+    let now = 0
+    let calls = 0
+    const reader = createDiskReader("/unused", {
+      ttlMs: 30_000,
+      now: () => now,
+      read: () => {
+        calls++
+        return { total: 1000, used: calls * 100, percent: calls * 10 }
+      },
+    })
+
+    expect(reader.read()?.used).toBe(100)
+    now = 29_999
+    expect(reader.read()?.used).toBe(100)
+    expect(calls).toBe(1)
+
+    now = 30_000
+    expect(reader.read()?.used).toBe(200)
+    expect(calls).toBe(2)
+  })
+
+  it("does not cache failed reads", () => {
+    let now = 0
+    let calls = 0
+    const reader = createDiskReader("/unused", {
+      ttlMs: 30_000,
+      now: () => now,
+      read: () => {
+        calls++
+        return calls === 1 ? null : { total: 1000, used: 500, percent: 50 }
+      },
+    })
+
+    expect(reader.read()).toBeNull()
+    expect(reader.read()?.used).toBe(500)
+    expect(calls).toBe(2)
+    // Success is cached from here on.
+    expect(reader.read()?.used).toBe(500)
+    expect(calls).toBe(2)
   })
 })
 

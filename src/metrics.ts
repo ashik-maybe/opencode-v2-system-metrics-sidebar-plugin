@@ -1,5 +1,5 @@
 import { createCpuReader } from "./collectors/cpu"
-import { readDisk } from "./collectors/disk"
+import { createDiskReader } from "./collectors/disk"
 import { createGpuReader } from "./collectors/gpu"
 import { readMemory } from "./collectors/memory"
 import { createNetworkReader } from "./collectors/network"
@@ -16,11 +16,12 @@ export function createMetricsCollector(path: string, config: MetricConfig = DEFA
   const network = createNetworkReader()
   const thermal = createThermalReader()
   const gpu = createGpuReader(config)
+  const disk = createDiskReader(path)
 
   return {
     sample(): Snapshot {
       const memory = readMemory()
-      const disk = readDisk(path)
+      const diskSample = disk.read()
       const cpuPercent = cpu.read()
       const net = network.read()
       const temp = thermal.read()
@@ -50,9 +51,9 @@ export function createMetricsCollector(path: string, config: MetricConfig = DEFA
         rxRate: net.rxRate,
         txRate: net.txRate,
         networkReason: net.reason,
-        diskUsed: disk?.used ?? 0,
-        diskTotal: disk?.total ?? 0,
-        diskPercent: disk ? clampPercent(disk.percent) : null,
+        diskUsed: diskSample?.used ?? 0,
+        diskTotal: diskSample?.total ?? 0,
+        diskPercent: diskSample ? clampPercent(diskSample.percent) : null,
         diskPath: path,
         tempC: temp.celsius,
         tempSource: temp.source,
