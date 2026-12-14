@@ -61,7 +61,7 @@ The plugin reads one JSON file at TUI startup.
 
 - `temperatureUnit` accepts `celsius` or `fahrenheit`.
 - `gpu` accepts `true` or `false`. Default is `false`.
-- `intervalMs` sets the poll interval in milliseconds. Default is `5000`, clamped to 1000–30000.
+- `intervalMs` sets the poll interval in milliseconds. Default is `5000`, clamped to 1000–60000. Higher values poll less often and use fewer wakeups.
 - GPU polling runs every 60 seconds and may start a subprocess with a two-second timeout.
 - The plugin uses `OPENCODE_CONFIG_DIR/system-metrics.json` when that variable is set.
 - Otherwise, it uses `XDG_CONFIG_HOME/opencode/system-metrics.json`.
