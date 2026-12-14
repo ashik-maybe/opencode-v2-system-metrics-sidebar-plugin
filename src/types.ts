@@ -6,6 +6,8 @@ export type CpuSample = {
 export type MemorySample = {
   total: number
   used: number
+  swapTotal: number
+  swapUsed: number
 }
 
 export type DiskSample = {

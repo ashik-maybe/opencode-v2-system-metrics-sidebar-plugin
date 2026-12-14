@@ -29,6 +29,8 @@ describe("parseMemInfo", () => {
     expect(parseMemInfo(text)).toEqual({
       total: 1024000,
       used: 665600,
+      swapTotal: 0,
+      swapUsed: 0,
     })
   })
 
@@ -43,7 +45,45 @@ describe("parseMemInfo", () => {
     expect(parseMemInfo(text)).toEqual({
       total: 1024000,
       used: 614400,
+      swapTotal: 0,
+      swapUsed: 0,
     })
+  })
+
+  it("parses swap used from SwapTotal and SwapFree", () => {
+    const text = [
+      "MemTotal: 1000 kB",
+      "MemAvailable: 400 kB",
+      "SwapTotal: 500 kB",
+      "SwapFree: 200 kB",
+    ].join("\n")
+    expect(parseMemInfo(text)).toEqual({
+      total: 1024000,
+      used: 614400,
+      swapTotal: 512000,
+      swapUsed: 307200,
+    })
+  })
+
+  it("clamps swap used at zero when SwapFree exceeds SwapTotal", () => {
+    const text = [
+      "MemTotal: 1000 kB",
+      "MemAvailable: 400 kB",
+      "SwapTotal: 100 kB",
+      "SwapFree: 200 kB",
+    ].join("\n")
+    expect(parseMemInfo(text)?.swapUsed).toBe(0)
+  })
+
+  it("reports zero swap when SwapTotal is zero", () => {
+    const text = [
+      "MemTotal: 1000 kB",
+      "MemAvailable: 400 kB",
+      "SwapTotal: 0 kB",
+      "SwapFree: 0 kB",
+    ].join("\n")
+    expect(parseMemInfo(text)?.swapTotal).toBe(0)
+    expect(parseMemInfo(text)?.swapUsed).toBe(0)
   })
 })
 
@@ -116,6 +156,8 @@ describe("readOsMemory", () => {
     const sample = readOsMemory()
     expect(sample.total).toBeGreaterThan(0)
     expect(sample.used).toBeGreaterThanOrEqual(0)
+    expect(sample.swapTotal).toBe(0)
+    expect(sample.swapUsed).toBe(0)
   })
 })
 
