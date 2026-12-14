@@ -161,6 +161,23 @@ describe("readOsMemory", () => {
   })
 })
 
+describe("createMetricsCollector swap", () => {
+  it("reports numeric swap fields with a consistent percent", () => {
+    const snapshot = createMetricsCollector(process.cwd()).sample()
+    expect(snapshot.swapTotal).toBeGreaterThanOrEqual(0)
+    expect(snapshot.swapUsed).toBeGreaterThanOrEqual(0)
+    expect(snapshot.swapUsed).toBeLessThanOrEqual(snapshot.swapTotal)
+    if (snapshot.swapTotal > 0) {
+      expect(snapshot.swapPercent).not.toBeNull()
+      expect(snapshot.swapPercent!).toBeGreaterThanOrEqual(0)
+      expect(snapshot.swapPercent!).toBeLessThanOrEqual(100)
+    } else {
+      expect(snapshot.swapPercent).toBeNull()
+      expect(snapshot.swapUsed).toBe(0)
+    }
+  })
+})
+
 describe("createMetricsCollector networkReason", () => {
   it("has networkReason with allowed value", () => {
     const snapshot = createMetricsCollector(process.cwd()).sample()

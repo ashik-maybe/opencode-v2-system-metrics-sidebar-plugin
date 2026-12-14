@@ -31,12 +31,20 @@ export function createMetricsCollector(path: string, config: MetricConfig = DEFA
           ? clampPercent((memory.used / memory.total) * 100)
           : null
 
+      const swapPercent =
+        memory && memory.swapTotal > 0
+          ? clampPercent((memory.swapUsed / memory.swapTotal) * 100)
+          : null
+
       return {
         at: Date.now(),
         cpuPercent: cpuPercent === null ? null : clampPercent(cpuPercent),
         memUsed: memory?.used ?? 0,
         memTotal: memory?.total ?? 0,
         memPercent,
+        swapUsed: memory?.swapUsed ?? 0,
+        swapTotal: memory?.swapTotal ?? 0,
+        swapPercent,
         rx: net.rx,
         tx: net.tx,
         rxRate: net.rxRate,

@@ -30,6 +30,9 @@ export type Snapshot = {
   memUsed: number
   memTotal: number
   memPercent: number | null
+  swapUsed: number
+  swapTotal: number
+  swapPercent: number | null
   rx: number
   tx: number
   rxRate: number | null
